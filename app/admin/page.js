@@ -477,7 +477,12 @@ export default function Admin(){
     {d.sections.map((s,si)=><section className="admin-section" key={s.id||si}>
       <div className="section-editor">
         <div className="section-admin-head">
-          <label>Section Title<input className="section-name" value={s.name} onChange={e=>patchSection(si,'name',e.target.value)}/></label>
+          <label>Section Title
+            <div className="section-title-row">
+              <input className="section-name" value={s.name} onChange={e=>patchSection(si,'name',e.target.value)}/>
+              <span className="section-count-badge">{(s.rows||[]).length} products</span>
+            </div>
+          </label>
           <div className="section-actions">
             <button type="button" className="admin-add-btn" onClick={()=>addProduct(si)}>+ Add Product</button>
             {s.manual&&<button type="button" className="admin-danger-btn" onClick={()=>deleteSection(si)}>Delete Section</button>}
@@ -488,28 +493,73 @@ export default function Admin(){
         </div>
       </div>
 
-      {s.rows.map((r,ri)=><div className="product-card" key={r.id}>
-        <div className="media">
-          {r.image&&<img src={r.image} alt=""/>}
-          <label>Replace photo<input type="file" accept="image/*" onChange={e=>upload(si,ri,'image',e.target.files?.[0])}/></label>
-          <label>Upload Datasheet (PDF / Image)
-            <input type="file" multiple accept="application/pdf,image/*,.pdf" onChange={e=>uploadDatasheets(si,ri,e.target.files)}/>
-            <span className="upload-help">Shared cloud storage · High-resolution WebP · Large PDFs upload automatically in chunks</span>
-          </label>
-          {(r.datasheets||[]).map((x,di)=><div className="file" key={x.url}><a href={x.url} target="_blank" rel="noreferrer">{x.type==='pdf'?'PDF · ':x.type==='image'?'Image · ':''}{x.name}</a><button onClick={()=>{const n=cp(d);n.sections[si].rows[ri].datasheets.splice(di,1);setD(n)}}>Remove</button></div>)}
-        </div>
-        <div className="fields">
-          <label>Product Specification<input value={r.spec} onChange={e=>patch(si,ri,'spec',e.target.value)}/></label>
-          <div className="dynamic-value-grid">
-            {(s.columns||[]).map(col=><label key={col.key}>{col.label}<input value={r[col.key]??''} onChange={e=>patch(si,ri,col.key,e.target.value)}/></label>)}
+      {s.rows.map((r,ri)=><div className="product-card product-editor-card" key={r.id}>
+        <div className="product-editor-head">
+          <div className="product-editor-index">{String(ri+1).padStart(2,'0')}</div>
+          <div className="product-editor-title">
+            <span className="product-editor-eyebrow">Product</span>
+            <strong>{r.spec||'Untitled product'}</strong>
           </div>
-          <label>Remarks<textarea value={r.remarks} onChange={e=>patch(si,ri,'remarks',e.target.value)}/></label>
-          <label className="check"><input type="checkbox" checked={r.visible!==false} onChange={e=>patch(si,ri,'visible',e.target.checked)}/> Show to customers</label>
-          <div className="product-admin-actions">
-            <button type="button" onClick={()=>duplicateProduct(si,ri)}>Duplicate</button>
-            <button type="button" onClick={()=>moveProduct(si,ri,-1)} disabled={ri===0}>↑ Move Up</button>
-            <button type="button" onClick={()=>moveProduct(si,ri,1)} disabled={ri===s.rows.length-1}>↓ Move Down</button>
-            <button type="button" className="admin-danger-btn" onClick={()=>deleteProduct(si,ri)}>Delete Product</button>
+          <div className={r.visible!==false?'product-status-pill is-live':'product-status-pill is-hidden'}>
+            {r.visible!==false?'Visible':'Hidden'}
+          </div>
+        </div>
+
+        <div className="product-editor-body">
+          <aside className="media product-media-panel">
+            <div className="editor-panel-label">Product Media</div>
+            <div className="product-media-frame">
+              {r.image?<img src={r.image} alt={r.spec||''}/>:<div className="product-media-empty">No photo yet</div>}
+            </div>
+            <label className="soft-upload">Product Photo<input type="file" accept="image/*" onChange={e=>upload(si,ri,'image',e.target.files?.[0])}/></label>
+            <label className="soft-upload">Datasheet / PDF
+              <input type="file" multiple accept="application/pdf,image/*,.pdf" onChange={e=>uploadDatasheets(si,ri,e.target.files)}/>
+              <span className="upload-help">Images stay high-resolution. Large PDFs upload in chunks.</span>
+            </label>
+            {(r.datasheets||[]).map((x,di)=><div className="file" key={x.url}><a href={x.url} target="_blank" rel="noreferrer">{x.type==='pdf'?'PDF · ':x.type==='image'?'Image · ':''}{x.name}</a><button onClick={()=>{const n=cp(d);n.sections[si].rows[ri].datasheets.splice(di,1);setD(n)}}>Remove</button></div>)}
+          </aside>
+
+          <div className="fields product-editor-fields">
+            <div className="editor-block">
+              <div className="editor-block-head">
+                <div><span className="editor-block-kicker">Basic information</span><h4>Product details</h4></div>
+              </div>
+              <label className="editor-main-field">Product Specification<input value={r.spec} onChange={e=>patch(si,ri,'spec',e.target.value)} placeholder="e.g. CTE LFP5000B"/></label>
+            </div>
+
+            <div className="editor-block">
+              <div className="editor-block-head">
+                <div><span className="editor-block-kicker">Commercial</span><h4>Pricing & discounts</h4></div>
+              </div>
+              <div className="dynamic-value-grid pricing-editor-grid">
+                {(s.columns||[]).map(col=><label className="price-editor-field" key={col.key}><span>{col.label}</span><input value={r[col.key]??''} onChange={e=>patch(si,ri,col.key,e.target.value)} placeholder={col.type==='price'?'0.00':'—'}/></label>)}
+              </div>
+            </div>
+
+            <div className="editor-block">
+              <div className="editor-block-head">
+                <div><span className="editor-block-kicker">Customer information</span><h4>Remarks</h4></div>
+              </div>
+              <label className="remarks-editor"><textarea value={r.remarks} onChange={e=>patch(si,ri,'remarks',e.target.value)} placeholder="Warranty, specifications, package details or other notes…"/></label>
+            </div>
+
+            <div className="visibility-editor">
+              <div>
+                <strong>Customer visibility</strong>
+                <span>{r.visible!==false?'This product is shown in Customer View.':'This product is hidden from customers.'}</span>
+              </div>
+              <label className="visibility-switch">
+                <input type="checkbox" checked={r.visible!==false} onChange={e=>patch(si,ri,'visible',e.target.checked)}/>
+                <span>{r.visible!==false?'Published':'Hidden'}</span>
+              </label>
+            </div>
+
+            <div className="product-admin-actions polished-actions">
+              <button type="button" onClick={()=>duplicateProduct(si,ri)}>Duplicate</button>
+              <button type="button" onClick={()=>moveProduct(si,ri,-1)} disabled={ri===0}>↑ Move Up</button>
+              <button type="button" onClick={()=>moveProduct(si,ri,1)} disabled={ri===s.rows.length-1}>↓ Move Down</button>
+              <button type="button" className="admin-danger-btn" onClick={()=>deleteProduct(si,ri)}>Delete</button>
+            </div>
           </div>
         </div>
       </div>)}
