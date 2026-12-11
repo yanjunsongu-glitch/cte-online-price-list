@@ -208,6 +208,100 @@ export default function Admin(){
     });
   }
 
+  function blankRow(section){
+    const row={
+      id:'manual-'+crypto.randomUUID(),
+      spec:'New Product',
+      image:'',
+      remarks:'',
+      datasheets:[],
+      visible:false,
+      manual:true,
+      createdAt:new Date().toISOString()
+    };
+    for(const col of section?.columns||[])row[col.key]='';
+    return row;
+  }
+
+  function addProduct(si){
+    setD(x=>{
+      const n=cp(x);
+      n.sections[si].rows=n.sections[si].rows||[];
+      n.sections[si].rows.push(blankRow(n.sections[si]));
+      return n;
+    });
+    setMsg('New product added. Fill the details, then click Save & Publish.');
+  }
+
+  function duplicateProduct(si,ri){
+    setD(x=>{
+      const n=cp(x);
+      const source=n.sections[si].rows[ri];
+      const copy={...cp(source),id:'manual-'+crypto.randomUUID(),spec:(source.spec||'Product')+' Copy',manual:true,createdAt:new Date().toISOString()};
+      n.sections[si].rows.splice(ri+1,0,copy);
+      return n;
+    });
+    setMsg('Product duplicated. Edit it, then click Save & Publish.');
+  }
+
+  function moveProduct(si,ri,direction){
+    setD(x=>{
+      const n=cp(x);
+      const rows=n.sections[si].rows||[];
+      const to=ri+direction;
+      if(to<0||to>=rows.length)return n;
+      [rows[ri],rows[to]]=[rows[to],rows[ri]];
+      return n;
+    });
+  }
+
+  function deleteProduct(si,ri){
+    const row=d?.sections?.[si]?.rows?.[ri];
+    if(!row)return;
+    if(!window.confirm('Delete "'+(row.spec||'this product')+'"? This takes effect after Save & Publish.'))return;
+    setD(x=>{
+      const n=cp(x);
+      n.sections[si].rows.splice(ri,1);
+      return n;
+    });
+    setMsg('Product removed. Click Save & Publish to confirm the change.');
+  }
+
+  function addSection(){
+    const columns=[
+      {key:'retail',label:'Suggested Retail Price',type:'price'},
+      {key:'installer',label:'Installer Price',type:'price'},
+      {key:'wholesale',label:'Wholesale Price',type:'price'},
+      {key:'repeatDiscount',label:'Repeat Order Dis',type:'discount'},
+      {key:'specialDiscount',label:'Special Discount',type:'discount'}
+    ];
+    setD(x=>{
+      const n=cp(x);
+      n.sections=n.sections||[];
+      n.sections.push({
+        id:'manual-section-'+crypto.randomUUID(),
+        name:'New Section',
+        manual:true,
+        columns,
+        rows:[blankRow({columns})]
+      });
+      return n;
+    });
+    setMsg('New section added. Rename it and edit the first product, then Save & Publish.');
+  }
+
+  function deleteSection(si){
+    const section=d?.sections?.[si];
+    if(!section)return;
+    if(!window.confirm('Delete section "'+(section.name||'New Section')+'" and all products inside it?'))return;
+    setD(x=>{
+      const n=cp(x);
+      n.sections.splice(si,1);
+      return n;
+    });
+    setMsg('Section removed. Click Save & Publish to confirm the change.');
+  }
+
   async function upload(si,ri,kind,file){
     if(!file)return null;
     if(file.size>15*1024*1024){
@@ -318,7 +412,7 @@ export default function Admin(){
 
   return <main className="admin-shell">
     <div className="admin-top">
-      <div className="admin-title-brand"><img className="admin-brand-logo" src="/icon.svg" alt="CTE"/><div><h1>CTE Price List Admin</h1><p>Edit prices, photos, datasheets, headings and visibility.</p></div></div>
+      <div className="admin-title-brand"><img className="admin-brand-logo" src="/icon.svg" alt="CTE"/><div><h1>CTE Price List Admin</h1><p>Add products manually, edit prices, photos, datasheets, headings and visibility.</p></div></div>
       <div><button onClick={save}>Save & Publish</button><a href="/" target="_blank">Customer View</a></div>
     </div>
     <p className="status">{msg}</p>
@@ -380,9 +474,15 @@ export default function Admin(){
       </div>
     </div>
 
-    {d.sections.map((s,si)=><section className="admin-section" key={si}>
+    {d.sections.map((s,si)=><section className="admin-section" key={s.id||si}>
       <div className="section-editor">
-        <label>Section Title<input className="section-name" value={s.name} onChange={e=>patchSection(si,'name',e.target.value)}/></label>
+        <div className="section-admin-head">
+          <label>Section Title<input className="section-name" value={s.name} onChange={e=>patchSection(si,'name',e.target.value)}/></label>
+          <div className="section-actions">
+            <button type="button" className="admin-add-btn" onClick={()=>addProduct(si)}>+ Add Product</button>
+            {s.manual&&<button type="button" className="admin-danger-btn" onClick={()=>deleteSection(si)}>Delete Section</button>}
+          </div>
+        </div>
         <div className="heading-grid section-headings">
           {(s.columns||[]).map((col,ci)=><label key={col.key}>Column {ci+1} heading<input value={col.label||''} onChange={e=>patchColumn(si,ci,'label',e.target.value)}/></label>)}
         </div>
@@ -405,8 +505,19 @@ export default function Admin(){
           </div>
           <label>Remarks<textarea value={r.remarks} onChange={e=>patch(si,ri,'remarks',e.target.value)}/></label>
           <label className="check"><input type="checkbox" checked={r.visible!==false} onChange={e=>patch(si,ri,'visible',e.target.checked)}/> Show to customers</label>
+          <div className="product-admin-actions">
+            <button type="button" onClick={()=>duplicateProduct(si,ri)}>Duplicate</button>
+            <button type="button" onClick={()=>moveProduct(si,ri,-1)} disabled={ri===0}>↑ Move Up</button>
+            <button type="button" onClick={()=>moveProduct(si,ri,1)} disabled={ri===s.rows.length-1}>↓ Move Down</button>
+            <button type="button" className="admin-danger-btn" onClick={()=>deleteProduct(si,ri)}>Delete Product</button>
+          </div>
         </div>
       </div>)}
     </section>)}
+
+    <div className="catalog-admin-footer">
+      <button type="button" className="admin-add-section-btn" onClick={addSection}>+ Add New Section</button>
+      <span>New products and sections are stored in the shared catalog after Save & Publish.</span>
+    </div>
   </main>
 }
