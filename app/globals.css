@@ -4422,3 +4422,161 @@ footer{
   .section-admin-head{flex-direction:column;align-items:stretch}
   .section-actions,.product-admin-actions{display:grid;grid-template-columns:1fr 1fr}
 }
+
+/* Softer Price Admin editor */
+.product-editor-card{
+  display:block;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #e2e8f0;
+  box-shadow:0 8px 28px rgba(15,23,42,.06);
+}
+.product-editor-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  background:linear-gradient(180deg,#fbfdff,#f5f9fd);
+  border-bottom:1px solid #e5edf5;
+}
+.product-editor-index{
+  width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;
+  background:#eaf3fb;color:var(--blue);
+  font-weight:800;font-size:12px;
+}
+.product-editor-title{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.product-editor-title strong{font-size:16px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.product-editor-eyebrow,.editor-block-kicker,.editor-panel-label{
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#7b8da1
+}
+.product-status-pill{
+  border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;
+}
+.product-status-pill.is-live{background:#eaf8f0;color:#18794e}
+.product-status-pill.is-hidden{background:#f3f4f6;color:#667085}
+.product-editor-body{
+  display:grid;
+  grid-template-columns:260px minmax(0,1fr);
+  gap:18px;
+  padding:18px;
+}
+.product-media-panel{
+  background:#f8fbff;
+  border:1px solid #e1ebf5;
+  border-radius:14px;
+  padding:14px;
+  align-self:start;
+}
+.product-media-frame{
+  margin-top:10px;
+  height:190px;
+  border-radius:12px;
+  border:1px solid #dbe6f0;
+  background:#fff;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+}
+.product-media-frame img{width:100%;height:100%;object-fit:contain}
+.product-media-empty{font-size:12px;color:#98a2b3}
+.soft-upload{
+  background:#fff!important;
+  border:1px dashed #c9d8e6!important;
+  border-radius:10px!important;
+  padding:10px!important;
+}
+.product-editor-fields{gap:14px}
+.editor-block{
+  background:#fff;
+  border:1px solid #e5ebf1;
+  border-radius:14px;
+  padding:14px;
+}
+.editor-block-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.editor-block h4{margin:2px 0 0;font-size:14px;color:var(--navy)}
+.editor-main-field input{font-size:15px;font-weight:700}
+.pricing-editor-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.price-editor-field{
+  background:#f8fbff;
+  border:1px solid #e2ebf4;
+  border-radius:10px;
+  padding:10px;
+}
+.price-editor-field span{
+  font-size:10px;
+  color:#6b7d90;
+  min-height:26px;
+  line-height:1.3;
+}
+.price-editor-field input{
+  margin-top:6px;
+  background:#fff;
+  font-weight:700;
+}
+.remarks-editor textarea{
+  min-height:94px!important;
+  resize:vertical;
+  background:#fbfdff;
+}
+.visibility-editor{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:13px 14px;
+  border:1px solid #e5ebf1;
+  border-radius:14px;
+  background:#fbfdff;
+}
+.visibility-editor>div{display:flex;flex-direction:column;gap:3px}
+.visibility-editor strong{font-size:13px;color:var(--navy)}
+.visibility-editor span{font-size:11px;color:#6b7d90}
+.visibility-switch{
+  display:flex!important;
+  grid-template-columns:auto auto!important;
+  align-items:center;
+  gap:8px!important;
+  background:#fff;
+  border:1px solid #dfe7ef;
+  border-radius:999px;
+  padding:7px 10px;
+  white-space:nowrap;
+}
+.visibility-switch input{width:18px;height:18px}
+.polished-actions{
+  justify-content:flex-end;
+  background:#fafcff;
+  border:1px solid #e8eef4;
+  border-radius:12px;
+  padding:10px;
+}
+.section-title-row{display:flex;align-items:center;gap:10px}
+.section-title-row .section-name{flex:1}
+.section-count-badge{
+  flex:0 0 auto;
+  padding:7px 10px;
+  border-radius:999px;
+  background:#eef5fb;
+  color:#526577;
+  font-size:11px;
+  font-weight:800;
+}
+@media(max-width:1000px){
+  .product-editor-body{grid-template-columns:220px minmax(0,1fr)}
+  .pricing-editor-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .product-editor-body{grid-template-columns:1fr}
+  .product-media-panel{position:static}
+  .pricing-editor-grid{grid-template-columns:1fr}
+  .visibility-editor{align-items:flex-start;flex-direction:column}
+  .polished-actions{justify-content:stretch}
+  .polished-actions button{flex:1 1 46%}
+  .section-title-row{align-items:stretch;flex-direction:column}
+  .section-count-badge{align-self:flex-start}
+}
