@@ -4377,3 +4377,48 @@ footer{
     margin:6mm;
   }
 }
+
+/* Price Admin manual catalog controls */
+.section-admin-head{display:flex;gap:14px;align-items:end;justify-content:space-between}
+.section-admin-head>label{flex:1}
+.section-actions,.product-admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.section-actions button,.product-admin-actions button,.catalog-admin-footer button{
+  border:1px solid #b9cde0;
+  background:#fff;
+  color:var(--navy);
+  padding:8px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:700;
+}
+.admin-add-btn,.admin-add-section-btn{
+  background:var(--blue)!important;
+  color:#fff!important;
+  border-color:var(--blue)!important;
+}
+.admin-danger-btn{
+  color:#b42318!important;
+  border-color:#f2b8b5!important;
+  background:#fff7f7!important;
+}
+.product-admin-actions{
+  padding-top:4px;
+  border-top:1px dashed var(--line);
+}
+.product-admin-actions button:disabled{opacity:.4;cursor:not-allowed}
+.catalog-admin-footer{
+  margin:24px 0 40px;
+  padding:16px;
+  background:#eef7ff;
+  border:1px solid #b9d6ef;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.catalog-admin-footer span{font-size:12px;color:#526577}
+@media(max-width:700px){
+  .section-admin-head{flex-direction:column;align-items:stretch}
+  .section-actions,.product-admin-actions{display:grid;grid-template-columns:1fr 1fr}
+}
