@@ -140,6 +140,7 @@ export default function Admin(){
   const [d,setD]=useState(null);
   const [msg,setMsg]=useState('');
   const [shares,setShares]=useState([]);
+  const [sharesOpen,setSharesOpen]=useState(false);
 
   async function load(){
     const r=await fetch('/api/admin/catalog',{cache:'no-store'});
@@ -434,34 +435,51 @@ export default function Admin(){
       </label>
     </div>
 
-    <div className="share-admin-panel">
-      <div className="share-admin-head">
+    <div className={'share-admin-panel share-admin-collapsible'+(sharesOpen?' is-open':'')}>
+      <div className="share-admin-head share-admin-collapse-head">
         <div>
           <span>CUSTOMER SHARING</span>
-          <h2>Customer Links</h2>
-          <p>Links created from the price list can be copied, disabled or re-enabled here.</p>
+          <div className="share-admin-title-row">
+            <h2>Customer Links</h2>
+            <b className="share-count-pill">{shares.length}</b>
+          </div>
+          <p>
+            {shares.length===0
+              ?'No customer links created yet.'
+              :shares.filter(x=>x.status==='active').length+' active · '+shares.filter(x=>x.status!=='active').length+' inactive / expired'}
+          </p>
         </div>
-        <button onClick={loadShares}>Refresh</button>
+        <div className="share-admin-head-actions">
+          {sharesOpen&&<button className="share-refresh-btn" onClick={loadShares}>Refresh</button>}
+          <button className="share-toggle-btn" onClick={()=>setSharesOpen(v=>!v)} aria-expanded={sharesOpen}>
+            {sharesOpen?'Hide Links':'Show Links'}
+            <span className="share-toggle-chevron">{sharesOpen?'▲':'▼'}</span>
+          </button>
+        </div>
       </div>
-      {shares.length===0?<div className="share-admin-empty">No customer links created yet.</div>:<div className="share-admin-list">
-        {shares.map(x=><div className="share-admin-item" key={x.token}>
-          <div className="share-admin-main">
-            <strong>{x.customerName||'Unnamed customer'}</strong>
-            <span>{x.productCount} product(s) · {x.columnCount} column(s) · {x.currencyDisplay==='both'?'CNY + MMK':String(x.currencyDisplay||'cny').toUpperCase()}</span>
-            <small>Created by <b>{x.createdBy||'Unknown'}</b> · {new Date(x.createdAt).toLocaleString()} {x.expiresAt?'· Expires '+new Date(x.expiresAt).toLocaleString():'· No expiry'}</small>
+      {sharesOpen&&(
+        shares.length===0
+          ?<div className="share-admin-empty">No customer links created yet.</div>
+          :<div className="share-admin-list">
+            {shares.map(x=><div className="share-admin-item" key={x.token}>
+              <div className="share-admin-main">
+                <strong>{x.customerName||'Unnamed customer'}</strong>
+                <span>{x.productCount} product(s) · {x.columnCount} column(s) · {x.currencyDisplay==='both'?'CNY + MMK':String(x.currencyDisplay||'cny').toUpperCase()}</span>
+                <small>Created by <b>{x.createdBy||'Unknown'}</b> · {new Date(x.createdAt).toLocaleString()} {x.expiresAt?'· Expires '+new Date(x.expiresAt).toLocaleString():'· No expiry'}</small>
+              </div>
+              <div className="share-admin-status">
+                <b className={'share-status-'+x.status}>{x.status}</b>
+              </div>
+              <div className="share-admin-actions">
+                <button onClick={()=>copyCustomerLink(x.token)}>Copy Link</button>
+                <a href={'/share/'+x.token} target="_blank" rel="noreferrer">Open</a>
+                {x.active
+                  ?<button className="danger" onClick={()=>toggleShare(x.token,false)}>Disable</button>
+                  :<button className="success" onClick={()=>toggleShare(x.token,true)}>Enable</button>}
+              </div>
+            </div>)}
           </div>
-          <div className="share-admin-status">
-            <b className={'share-status-'+x.status}>{x.status}</b>
-          </div>
-          <div className="share-admin-actions">
-            <button onClick={()=>copyCustomerLink(x.token)}>Copy Link</button>
-            <a href={'/share/'+x.token} target="_blank" rel="noreferrer">Open</a>
-            {x.active
-              ?<button className="danger" onClick={()=>toggleShare(x.token,false)}>Disable</button>
-              :<button className="success" onClick={()=>toggleShare(x.token,true)}>Enable</button>}
-          </div>
-        </div>)}
-      </div>}
+      )}
     </div>
 
     <div className="heading-editor">
