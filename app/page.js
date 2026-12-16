@@ -625,6 +625,7 @@ export default function Home(){
 
   return <>
     <main className="shell screen-content">
+      <nav className="price-list-back-nav no-print" aria-label="Return navigation"><BackToDashbook/></nav>
       <header className="hero premium-hero">
         <div className="brand premium-brand">
           <div className="brand-logo-wrap">
@@ -925,9 +926,14 @@ export default function Home(){
           </div>
         </div>
       )}
-    <BackToDashbook/></main>
+    </main>
     <PrintDocument/>
     <style>{`
+      .price-list-back-nav{display:flex;align-items:center;padding:10px 34px 0;background:#fff}
+      .price-list-back-nav .back-to-dashbook{position:static;min-height:36px;padding:0 12px;border-radius:9px;box-shadow:none;backdrop-filter:none}
+      .price-list-back-nav .back-to-dashbook:hover{transform:none;box-shadow:none}
+      @media(max-width:1024px){.price-list-back-nav{padding:10px 22px 0}}
+      @media(max-width:720px){.price-list-back-nav{padding:10px 16px 0}.price-list-back-nav .back-to-dashbook{min-height:40px}}
       .display-settings-btn{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center!important;min-width:210px;border-radius:12px!important;background:#0b5ba7!important;color:#fff!important;border:0!important;padding:8px 14px!important}
       .display-settings-btn span{font-size:13px;font-weight:800}.display-settings-btn small{margin-top:2px;font-size:10px;font-weight:600;opacity:.85}
       .display-settings-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(7,22,37,.55);backdrop-filter:blur(7px)}
